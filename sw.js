@@ -1,13 +1,21 @@
-// মুঠো-শেয়ার service worker: একবার অনলাইনে খুললে পরে ইন্টারনেট ছাড়াই পেজ চলে
-const CACHE = "mutho-share-v1";
+// FistShare service worker: after one online visit the app opens and works without internet
+const CACHE = "fistshare-v2";
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-180.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(["./", "./index.html"])).catch(() => {}));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await Promise.all(CORE.map(u => c.add(u).catch(() => {})));
+  })());
 });
 
 self.addEventListener("activate", e => {
-  e.waitUntil(self.clients.claim());
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    await self.clients.claim();
+  })());
 });
 
 self.addEventListener("fetch", e => {
@@ -20,7 +28,6 @@ self.addEventListener("fetch", e => {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(req);
     if (hit) {
-      // same-origin files: refresh quietly in the background for next time
       if (url.origin === self.location.origin) {
         e.waitUntil(fetch(req).then(r => { if (r && r.ok) return cache.put(req, r.clone()); }).catch(() => {}));
       }
