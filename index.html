@@ -1,46 +1,74 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>মুঠো-শেয়ার</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>FistShare</title>
+<meta name="description" content="Grab a file with your fist, open your hand near another device to send it.">
+<meta name="theme-color" content="#F3F1F8">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FistShare">
+<script>
+// catch the install prompt early, the module script runs later
+window.addEventListener("beforeinstallprompt", function(e){ e.preventDefault(); window.__bip = e; window.dispatchEvent(new Event("bip-ready")); });
+// apply saved theme before first paint
+try{ var t = localStorage.getItem("fs_theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); }catch(e){}
+</script>
 <style>
 :root{
+  color-scheme:light;
   --bg:#F3F1F8; --card:#FFFFFF; --ink:#1E1B33; --muted:#6B6784; --line:#DDD9EA;
-  --accent:#5B3DF5; --accent-ink:#FFFFFF; --ok:#0F9D63; --warn:#E8960C; --err:#C93A3A;
+  --accent:#5B3DF5; --accent-ink:#FFFFFF; --ok:#0B8A57; --warn:#E8960C; --err:#C93A3A;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#14121F; --card:#1E1B2E; --ink:#F1EFFA; --muted:#A29EB9; --line:#33304A;
+  --accent:#8B73FF; --accent-ink:#14121F; --ok:#3CCB8C; --warn:#F5B13D; --err:#FF7B7B;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#14121F; --card:#1E1B2E; --ink:#F1EFFA; --muted:#A29EB9; --line:#33304A;
-         --accent:#8B73FF; --accent-ink:#14121F; --ok:#3CCB8C; --warn:#F5B13D; --err:#FF7B7B; }
+  :root:not([data-theme="light"]):not([data-theme="dark"]){
+    color-scheme:dark;
+    --bg:#14121F; --card:#1E1B2E; --ink:#F1EFFA; --muted:#A29EB9; --line:#33304A;
+    --accent:#8B73FF; --accent-ink:#14121F; --ok:#3CCB8C; --warn:#F5B13D; --err:#FF7B7B;
+  }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans Bengali","Kalpurush",system-ui,sans-serif;
-  font-size:17px;line-height:1.5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-main{max-width:480px;margin:0 auto;padding:20px 16px 48px}
-h1{font-size:30px;line-height:1.15;margin:8px 0 6px;font-weight:700}
-h2{font-size:18px;margin:0 0 10px;font-weight:600}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.5;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:480px;margin:0 auto;padding:16px 16px 48px}
+.top{display:flex;justify-content:flex-end}
+h1{font-size:32px;line-height:1.1;margin:6px 0 6px;font-weight:750;letter-spacing:-.02em}
+h2{font-size:18px;margin:0 0 10px;font-weight:650}
 p{margin:0 0 12px}
-.muted{color:var(--muted);font-size:15px}
+.muted{color:var(--muted);font-size:14.5px}
 [hidden]{display:none!important}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
 button,.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:13px 18px;background:var(--accent);color:var(--accent-ink);
   cursor:pointer;width:100%;display:block;text-align:center;text-decoration:none}
 button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+button.small{width:auto;padding:7px 12px;font-size:14px;font-weight:550}
 button:disabled{opacity:.45;cursor:not-allowed}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .row{display:flex;gap:10px}
 .row>*{flex:1}
 .stack>*+*{margin-top:10px}
 input[type=text]{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);letter-spacing:.04em}
-.status{font-size:15px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.status{font-size:14.5px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 10%,transparent)}
 .status.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
 .status.err{background:color-mix(in srgb,var(--err) 14%,transparent);color:var(--err)}
 .back{background:none;border:0;color:var(--muted);width:auto;padding:6px 0;font-weight:500}
-ul.files{list-style:none;margin:10px 0 0;padding:0;font-size:15px}
+.tabs{display:flex;gap:6px;padding:4px;border-radius:12px;background:color-mix(in srgb,var(--muted) 14%,transparent);margin-bottom:12px}
+.tabs button{background:transparent;color:var(--muted);padding:9px 10px;font-size:14.5px;font-weight:600;border-radius:9px}
+.tabs button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.18)}
+ol.steps{margin:0 0 10px;padding-left:20px}
+ol.steps li{margin-bottom:4px}
+ul.files{list-style:none;margin:10px 0 0;padding:0;font-size:14.5px}
 ul.files li{padding:6px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
 ul.files li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -56,16 +84,14 @@ ul.files li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:
 .preview video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:10px}
 .bar>i{display:block;height:100%;width:0;background:var(--accent);transition:width .1s}
-#qr{display:grid;place-items:center;padding:14px;background:#fff;border-radius:14px;margin:10px auto;width:fit-content}
-#qr img,#qr canvas{display:block}
-.qrbox{display:grid;place-items:center;padding:14px;background:#fff;border-radius:14px;margin:10px auto;width:fit-content;max-width:100%}
+.qrbox{display:grid;place-items:center;padding:14px;background:#fff;border-radius:14px;margin:10px auto;width:fit-content;max-width:100%;min-height:60px}
 .qrbox img,.qrbox canvas{display:block;max-width:100%;height:auto}
-#qrShow{position:fixed;inset:0;background:#fff;color:#111;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
-#qrShow button{max-width:320px;margin-top:14px}
 .code{font-size:26px;font-weight:700;letter-spacing:.08em;text-align:center;word-break:break-all}
 .got img,.got video{width:100%;border-radius:12px;display:block;margin:10px 0}
 .got audio{width:100%;margin:10px 0}
 .got .name{font-weight:600;word-break:break-all}
+#qrShow{position:fixed;inset:0;background:#fff;color:#111;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+#qrShow button{max-width:320px;margin-top:14px}
 #scanner{position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column}
 #scanner video{flex:1;width:100%;object-fit:cover;min-height:0}
 #scanner .bottom{padding:16px;background:#000;color:#fff;text-align:center}
@@ -74,107 +100,141 @@ ul.files li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:
 <body>
 <main>
 
+<div class="top"><button id="themeBtn" class="ghost small" type="button">Theme: Auto</button></div>
+
 <!-- HOME -->
 <section id="home">
-  <h1>মুঠো-শেয়ার</h1>
-  <p class="muted">ফোনে ফাইল মুঠো করে ধরুন, অন্য ডিভাইসের সামনে গিয়ে মুঠো খুলুন। ফাইল সেখানে খুলে যাবে।</p>
+  <h1>FistShare</h1>
+  <p class="muted">Grab a file with your fist, then open your hand in front of another device. The file opens there, and its owner can save it.</p>
+
   <div class="card stack">
-    <h2>এই ডিভাইসটি কোনটি?</h2>
-    <button id="goSend">আমার ফোন (ফাইল পাঠাব)</button>
-    <button id="goRecv" class="ghost">অন্য ডিভাইস (ফাইল নেব)</button>
+    <h2>Which device is this?</h2>
+    <button id="goSend" type="button">My phone (sending files)</button>
+    <button id="goRecv" class="ghost" type="button">Other device (receiving files)</button>
   </div>
+
+  <div class="card stack" id="installCard">
+    <h2>Install the app</h2>
+    <button id="installBtn" type="button" hidden>Install FistShare</button>
+    <p id="iosHint" class="muted" style="margin:0" hidden>On iPhone or iPad: tap the Share button in Safari, then “Add to Home Screen”.</p>
+    <p id="installNote" class="muted" style="margin:0">Open this page in Chrome (Android or desktop) or Safari (iOS) to install it.</p>
+  </div>
+
   <div class="card stack">
-    <h2>ইন্টারনেট ছাড়া ব্যবহার</h2>
-    <p class="muted" style="margin:0">ইন্টারনেট চালু থাকা অবস্থায় প্রতিটি ডিভাইসে একবার এটি চাপুন। এরপর ইন্টারনেট ছাড়াই এই পেজ খুলবে ও কাজ করবে। শুধু দুই ডিভাইস একই Wi-Fi বা একই হটস্পটে থাকতে হবে।</p>
-    <button id="prep" class="ghost">অফলাইনের জন্য প্রস্তুত করুন</button>
+    <h2>Use it without internet</h2>
+    <p class="muted" style="margin:0">While you are online, tap the button once on each device (about 20 MB). After that the app opens and works without internet. Both devices only need to be on the same Wi-Fi or hotspot.</p>
+    <button id="prep" class="ghost" type="button">Make available offline</button>
     <div id="prepStatus" class="status" hidden></div>
   </div>
-  <p id="httpsWarn" class="status err" hidden>ক্যামেরা চালাতে পেজটি https লিংকে খুলতে হবে।</p>
+  <p id="httpsWarn" class="status err" hidden>The camera needs this page to be opened over https.</p>
 </section>
 
 <!-- RECEIVE -->
 <section id="receive" hidden>
-  <button class="back" data-back>← ফিরে যান</button>
-  <h1>ফাইল নিন</h1>
-  <p class="muted">এই পেজটি খোলা রাখুন। ফোন থেকে QR স্ক্যান করলে জোড়া লাগবে।</p>
+  <button class="back" data-back type="button">← Back</button>
+  <h1>Receive files</h1>
+  <p class="muted">Keep this page open on the receiving device.</p>
+
   <div class="card">
-    <div id="rStatus" class="status">সংযোগ তৈরি হচ্ছে…</div>
-    <div id="qr"></div>
-    <div class="code" id="rCode"></div>
-    <p class="muted" style="text-align:center;margin-top:8px">QR স্ক্যান না হলে ফোনে এই কোডটি লিখুন</p>
-  </div>
-  <div class="card stack">
-    <h2>ইন্টারনেট ছাড়া জোড়া লাগান</h2>
-    <p class="muted" style="margin:0">দুই ডিভাইস একই Wi-Fi বা হটস্পটে থাকলেই হবে। এই ডিভাইসে ক্যামেরা লাগবে।</p>
-    <button id="offStart" class="ghost">অফলাইন QR তৈরি করুন</button>
-    <div id="offBox" hidden>
-      <p class="muted">১) ফোনে “QR স্ক্যান করুন” চেপে এই QR স্ক্যান করুন।<br>২) ফোনে একটি QR আসবে। এখানে নিচের বাটন চেপে সেটি এই ক্যামেরায় ধরুন।</p>
+    <div id="rStatus" class="status">Choose how to pair with your phone.</div>
+    <div class="tabs" style="margin-top:12px">
+      <button type="button" data-rmode="local" aria-pressed="true">No internet</button>
+      <button type="button" data-rmode="online" aria-pressed="false">Online code</button>
+    </div>
+
+    <div id="rLocal">
+      <p class="muted">Both devices must be on the same Wi-Fi or hotspot. No internet needed. This device needs a camera.</p>
+      <ol class="steps muted">
+        <li>On your phone, open FistShare, choose “My phone”, tap “Scan QR” and scan this code.</li>
+        <li>Your phone then shows a QR code. Tap the button below and hold it up to this device’s camera.</li>
+      </ol>
       <div id="offQr" class="qrbox"></div>
-      <button id="offScan">ফোনের QR স্ক্যান করুন</button>
+      <div class="stack">
+        <button id="offScan" type="button">Scan the phone’s QR</button>
+        <button id="offRefresh" class="ghost" type="button">Create a new QR</button>
+      </div>
+    </div>
+
+    <div id="rOnline" hidden>
+      <p class="muted">Needs internet on both devices. Scan this QR or type the code on your phone.</p>
+      <div id="qr" class="qrbox"></div>
+      <div class="code" id="rCode"></div>
     </div>
   </div>
 
   <div class="card">
-    <h2>হাত দেখে ফাইল নিন</h2>
-    <p class="muted">এই ডিভাইসের ক্যামেরা চালু করলে, ফোনে মুঠো করার পর এর সামনে হাত খুললেই ফাইল আসবে।</p>
+    <h2>Detect the open hand here</h2>
+    <p class="muted">Turn on this device’s camera. After you make a fist on your phone, open your hand in front of this camera and the file will arrive.</p>
     <div class="preview" id="rPreview" hidden><video id="rCam" playsinline muted></video></div>
     <p id="rSee" class="muted" style="margin-top:10px"></p>
     <p id="rMsg" class="muted"></p>
-    <button id="rGest">হাত চেনা চালু করুন</button>
+    <button id="rGest" type="button">Turn on hand detection</button>
   </div>
   <div id="inbox"></div>
 </section>
 
 <!-- SEND -->
 <section id="send" hidden>
-  <button class="back" data-back>← ফিরে যান</button>
-  <h1>ফাইল পাঠান</h1>
+  <button class="back" data-back type="button">← Back</button>
+  <h1>Send files</h1>
 
   <div class="card">
-    <h2>ফাইল বাছুন</h2>
+    <h2>Choose files</h2>
     <input id="fileInput" type="file" multiple hidden>
-    <button id="pick" class="ghost">ফাইল বাছুন (ছবি, ভিডিও, অডিও, যেকোনো)</button>
+    <button id="pick" class="ghost" type="button">Choose files (photos, videos, audio, anything)</button>
     <ul class="files" id="fileList"></ul>
   </div>
 
-  <div class="card stack">
-    <h2>অন্য ডিভাইসের সাথে জোড়া লাগান</h2>
-    <div id="sStatus" class="status">এখনো সংযুক্ত নয়</div>
-    <button id="scan">QR স্ক্যান করুন</button>
-    <div class="row">
-      <input id="codeIn" type="text" placeholder="অথবা কোড লিখুন" autocapitalize="off" autocomplete="off" spellcheck="false">
-      <button id="codeGo" class="ghost" style="flex:0 0 96px">যুক্ত হন</button>
+  <div class="card">
+    <h2>Pair with the other device</h2>
+    <div id="sStatus" class="status">Not connected yet</div>
+    <div class="tabs" style="margin-top:12px">
+      <button type="button" data-smode="local" aria-pressed="true">No internet</button>
+      <button type="button" data-smode="online" aria-pressed="false">Online code</button>
     </div>
-    <button id="lastBtn" class="ghost" hidden>আগের ডিভাইসে আবার যুক্ত হন</button>
+
+    <div id="sLocal" class="stack">
+      <p class="muted" style="margin:0">Same Wi-Fi or hotspot, no internet needed. On the other device choose “Other device”, then scan the QR it shows. It will ask you to show it a QR back.</p>
+      <button id="scanLocal" type="button">Scan QR</button>
+    </div>
+
+    <div id="sOnline" class="stack" hidden>
+      <button id="scanOnline" type="button">Scan QR</button>
+      <div class="row">
+        <input id="codeIn" type="text" placeholder="or type the code" autocapitalize="off" autocomplete="off" spellcheck="false">
+        <button id="codeGo" class="ghost" type="button" style="flex:0 0 96px">Connect</button>
+      </div>
+      <button id="lastBtn" class="ghost" type="button" hidden>Reconnect to the last device</button>
+    </div>
   </div>
 
   <div class="card">
-    <h2>মুঠো দিয়ে পাঠান</h2>
+    <h2>Send with your fist</h2>
     <div class="orb-wrap"><div class="orb" id="orb" data-s="idle">✋</div></div>
     <p id="gSee" class="muted" style="text-align:center;margin-bottom:4px"></p>
-    <p id="gMsg" class="muted" style="text-align:center">ফাইল বাছুন ও ডিভাইস যুক্ত করুন, তারপর চালু করুন।</p>
+    <p id="gMsg" class="muted" style="text-align:center">Choose files and pair a device, then turn on gestures.</p>
     <div class="preview" id="preview" hidden><video id="cam" playsinline muted></video></div>
     <div class="bar" id="bar" hidden><i id="barI"></i></div>
     <div class="stack" style="margin-top:12px">
-      <button id="gStart" disabled>জেসচার চালু করুন</button>
-      <button id="sendNow" class="ghost" disabled>এখনই পাঠান</button>
+      <button id="gStart" type="button" disabled>Turn on gestures</button>
+      <button id="sendNow" class="ghost" type="button" disabled>Send now</button>
     </div>
-    <p class="muted" style="margin-top:12px">ফোনের সামনের ক্যামেরার সামনে মুঠো করলে ফাইল “ধরা” হবে। এরপর অন্য ডিভাইসের ক্যামেরার সামনে হাত খুললে ফাইল চলে যাবে।</p>
+    <p class="muted" style="margin-top:12px">Make a fist in front of your phone’s front camera to grab the files. Then open your hand in front of the other device’s camera and the files are sent.</p>
   </div>
 </section>
 
 <div id="qrShow" hidden>
-  <h2 style="color:#111">এই QR টি অন্য ডিভাইসের ক্যামেরার সামনে ধরুন</h2>
-  <p style="color:#444;margin:0 0 8px">ফোনের স্ক্রিনের উজ্জ্বলতা বাড়িয়ে নিন। অন্য ডিভাইসে “ফোনের QR স্ক্যান করুন” চাপতে হবে।</p>
+  <h2 style="color:#111">Hold this QR up to the other device’s camera</h2>
+  <p style="color:#444;margin:0 0 8px">Turn your screen brightness up. On the other device, tap “Scan the phone’s QR”.</p>
   <div id="qrBig" class="qrbox" style="border:1px solid #ddd"></div>
-  <button id="qrShowCancel" class="ghost" style="color:#111;border-color:#bbb">বাতিল</button>
+  <button id="qrShowCancel" class="ghost" type="button" style="color:#111;border-color:#bbb">Cancel</button>
 </div>
 
 <div id="scanner" hidden>
   <video id="scanVid" playsinline muted></video>
   <div class="bottom">
-    <p id="scanMsg">অন্য ডিভাইসের QR কোডটি ক্যামেরার সামনে ধরুন</p>
-    <button id="scanCancel" class="ghost" style="color:#fff;border-color:#555">বাতিল</button>
+    <p id="scanMsg">Hold the QR code in front of the camera</p>
+    <button id="scanCancel" class="ghost" type="button" style="color:#fff;border-color:#555">Cancel</button>
   </div>
 </div>
 
@@ -195,6 +255,7 @@ const rand = n => Array.from(crypto.getRandomValues(new Uint8Array(n)),
   b => "abcdefghjkmnpqrstuvwxyz23456789"[b % 31]).join("");
 const fmt = b => b < 1024 ? b + " B" : b < 1048576 ? (b/1024).toFixed(0) + " KB" : (b/1048576).toFixed(1) + " MB";
 const buzz = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+const msgOf = e => (e && e.message) ? e.message : String(e);
 
 function show(id){
   ["home","receive","send"].forEach(x => $("#"+x).hidden = x !== id);
@@ -202,6 +263,43 @@ function show(id){
 }
 function setStatus(el, text, kind){ el.textContent = text; el.className = "status" + (kind ? " "+kind : ""); }
 
+/* =============== THEME =============== */
+const THEMES = ["auto", "light", "dark"];
+let themeIdx = Math.max(0, THEMES.indexOf(store.get("fs_theme") || "auto"));
+function applyTheme(){
+  const t = THEMES[themeIdx], root = document.documentElement;
+  if (t === "auto") root.removeAttribute("data-theme"); else root.setAttribute("data-theme", t);
+  $("#themeBtn").textContent = "Theme: " + t[0].toUpperCase() + t.slice(1);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", getComputedStyle(document.body).backgroundColor);
+}
+$("#themeBtn").addEventListener("click", () => { themeIdx = (themeIdx + 1) % THEMES.length; store.set("fs_theme", THEMES[themeIdx]); applyTheme(); });
+if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
+applyTheme();
+
+/* =============== INSTALL =============== */
+const standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function showInstall(){
+  if (!window.__bip) return;
+  $("#installBtn").hidden = false;
+  $("#installNote").hidden = true;
+}
+if (standalone) $("#installCard").hidden = true;
+else if (isIOS) { $("#iosHint").hidden = false; $("#installNote").hidden = true; }
+showInstall();
+window.addEventListener("bip-ready", showInstall);
+$("#installBtn").addEventListener("click", async () => {
+  const e = window.__bip;
+  if (!e) return;
+  e.prompt();
+  try{ await e.userChoice; }catch(err){}
+  window.__bip = null;
+  $("#installBtn").hidden = true;
+});
+window.addEventListener("appinstalled", () => { $("#installCard").hidden = true; });
+
+/* =============== NAVIGATION =============== */
 if (!window.isSecureContext) $("#httpsWarn").hidden = false;
 document.querySelectorAll("[data-back]").forEach(b => b.addEventListener("click", () => location.reload()));
 $("#goSend").addEventListener("click", () => { show("send"); initSender(); });
@@ -209,7 +307,7 @@ $("#goRecv").addEventListener("click", () => { show("receive"); startReceiver();
 if (location.hash === "#receive") { show("receive"); startReceiver(); }
 
 /* =============== OFFLINE HELPERS =============== */
-const CACHE_NAME = "mutho-share-v1";
+const CACHE_NAME = "fistshare-v2";
 
 // wraps a native RTCDataChannel so it behaves like a PeerJS connection
 function wrapDC(dc){
@@ -266,7 +364,7 @@ async function unpack(text){
 function drawQR(el, text, size){
   el.innerHTML = "";
   try{ new QRCode(el, { text, width: size, height: size, colorDark: "#000000", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.L }); }
-  catch(e){ el.textContent = "QR তৈরি করা যায়নি"; }
+  catch(e){ el.textContent = "Could not create the QR code"; }
 }
 
 /* service worker + one-tap offline preparation */
@@ -282,8 +380,7 @@ const PREP_URLS = [
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_internal.wasm",
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_nosimd_internal.js",
   "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm/vision_wasm_nosimd_internal.wasm",
-  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
-  "https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+  "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
 ];
 async function cacheOne(c, u){
   try{ const r = await fetch(u); if (!r.ok) throw 0; await c.put(u, r); return true; }
@@ -292,334 +389,26 @@ async function cacheOne(c, u){
   }
 }
 const prepEl = $("#prepStatus");
-if (store.get("ms_prepped")) { prepEl.hidden = false; setStatus(prepEl, "অফলাইনের জন্য প্রস্তুত ✓", "ok"); }
+if (store.get("fs_prepped")) { prepEl.hidden = false; setStatus(prepEl, "Ready to use offline ✓", "ok"); }
 $("#prep").addEventListener("click", async () => {
-  if (!("caches" in window) || !("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
-    prepEl.hidden = false; setStatus(prepEl, "এই ব্রাউজারে বা এই লিংকে অফলাইন সংরক্ষণ চলবে না। https লিংকে ক্রোমে খুলুন।", "err"); return;
-  }
   prepEl.hidden = false;
+  if (!("caches" in window) || !("serviceWorker" in navigator) || !location.protocol.startsWith("http")) {
+    setStatus(prepEl, "Offline use needs this page to be opened from an https link in a modern browser.", "err"); return;
+  }
   $("#prep").disabled = true;
   const c = await caches.open(CACHE_NAME);
   let okN = 0; const bad = [];
   const all = PREP_URLS.concat([location.href.split("#")[0]]);
   for (let i = 0; i < all.length; i++) {
-    setStatus(prepEl, "সংরক্ষণ হচ্ছে… " + (i + 1) + "/" + all.length);
+    setStatus(prepEl, "Saving… " + (i + 1) + " of " + all.length);
     (await cacheOne(c, all[i])) ? okN++ : bad.push(all[i]);
   }
   $("#prep").disabled = false;
-  if (!bad.length) { store.set("ms_prepped", "1"); setStatus(prepEl, "অফলাইনের জন্য প্রস্তুত ✓ এবার ইন্টারনেট বন্ধ করেও খুলতে পারবেন।", "ok"); }
-  else setStatus(prepEl, okN + "/" + all.length + " সংরক্ষিত হয়েছে। ইন্টারনেট দেখে আবার চেষ্টা করুন।", "err");
+  if (!bad.length) { store.set("fs_prepped", "1"); setStatus(prepEl, "Ready to use offline ✓ You can turn the internet off now.", "ok"); }
+  else setStatus(prepEl, okN + " of " + all.length + " saved. Check your internet and try again.", "err");
 });
 
-/* =============== RECEIVER =============== */
-let rPeer = null;
-
-function startReceiver(){
-  openReceiverPeer(store.get("ms_rid") || "ms-" + rand(6));
-}
-function openReceiverPeer(id){
-  if (typeof Peer === "undefined") {
-    setStatus($("#rStatus"), "অনলাইন লাইব্রেরি পাওয়া যায়নি। নিচের “ইন্টারনেট ছাড়া জোড়া লাগান” ব্যবহার করুন।", "err");
-    $("#qr").hidden = true; $("#rCode").hidden = true;
-    return;
-  }
-  rPeer = new Peer(id);
-  rPeer.on("open", pid => {
-    store.set("ms_rid", pid);
-    $("#rCode").textContent = pid;
-    $("#qr").innerHTML = "";
-    try{ new QRCode($("#qr"), { text: pid, width: 200, height: 200, colorDark: "#000000", colorLight: "#ffffff" }); }catch(e){}
-    setStatus($("#rStatus"), "ফোনের জন্য অপেক্ষা করছি…");
-  });
-  rPeer.on("connection", conn => {
-    setStatus($("#rStatus"), "ফোন যুক্ত হয়েছে। এবার ফোন থেকে পাঠান।", "ok");
-    receiveFrom(conn);
-  });
-  rPeer.on("disconnected", () => { if (navigator.onLine) { try{ rPeer.reconnect(); }catch(e){} } });
-  rPeer.on("error", e => {
-    if (e.type === "unavailable-id") { store.del("ms_rid"); rPeer.destroy(); openReceiverPeer("ms-" + rand(6)); }
-    else {
-      setStatus($("#rStatus"), "ইন্টারনেট নেই বা সংযোগ হয়নি। নিচের “ইন্টারনেট ছাড়া জোড়া লাগান” পদ্ধতি ব্যবহার করুন।", "err");
-      $("#qr").hidden = true; $("#rCode").hidden = true;
-    }
-  });
-}
-
-function receiveFrom(conn){
-  let cur = null;
-  rConn = conn;
-  const announce = () => { try{ conn.send({ t: "cam", on: rRunning }); }catch(e){} };
-  if (conn.open) announce(); else conn.on("open", announce);
-  conn.on("data", d => {
-    if (d && d.t === "grab") {
-      rGrabbed = true;
-      setStatus($("#rStatus"), "ফোন ফাইল ধরেছে। এই ডিভাইসের সামনে হাত খুলুন ✋", "ok");
-    } else if (d && d.t === "drop") {
-      rGrabbed = false;
-    } else if (d && d.t === "meta") {
-      cur = { meta: d, chunks: [], got: 0 };
-      setStatus($("#rStatus"), "আসছে: " + d.name + " (" + fmt(d.size) + ")");
-    } else if (d && d.t === "end") {
-      if (!cur) return;
-      const blob = new Blob(cur.chunks, { type: cur.meta.type || "application/octet-stream" });
-      addReceived(cur.meta, blob);
-      setStatus($("#rStatus"), "ফাইল এসেছে ✓", "ok");
-      buzz(80);
-      cur = null;
-    } else if (cur && (d instanceof ArrayBuffer || ArrayBuffer.isView(d))) {
-      cur.chunks.push(d);
-      cur.got += d.byteLength;
-      const pct = Math.min(100, Math.round(cur.got / Math.max(1, cur.meta.size) * 100));
-      setStatus($("#rStatus"), "আসছে: " + cur.meta.name + " — " + pct + "%");
-    }
-  });
-  conn.on("close", () => setStatus($("#rStatus"), "ফোন সংযোগ বিচ্ছিন্ন। আবার জোড়া লাগান।", "err"));
-}
-
-/* ---- offline pairing, receiver side ---- */
-let rPc = null, offHold = null;
-$("#offStart").addEventListener("click", async () => {
-  const st = $("#rStatus");
-  $("#offStart").disabled = true;
-  try{
-    // an active camera lets Chrome expose the real LAN address in the QR
-    try{ offHold = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }catch(e){}
-    if (rPc) { try{ rPc.close(); }catch(e){} }
-    const pc = new RTCPeerConnection({ iceServers: [] });
-    rPc = pc;
-    const w = wrapDC(pc.createDataChannel("ms"));
-    receiveFrom(w);
-    w.on("open", () => {
-      setStatus(st, "ফোন যুক্ত হয়েছে (ইন্টারনেট ছাড়া)। এবার ফোন থেকে পাঠান।", "ok");
-      if (offHold) { offHold.getTracks().forEach(t => t.stop()); offHold = null; }
-      $("#offBox").hidden = true;
-    });
-    await pc.setLocalDescription(await pc.createOffer());
-    await gathered(pc);
-    const code = await pack(slim(pc.localDescription.sdp));
-    drawQR($("#offQr"), code, Math.min(window.innerWidth - 80, 440));
-    $("#offBox").hidden = false;
-    setStatus(st, "ফোন দিয়ে নিচের QR স্ক্যান করুন");
-  }catch(e){
-    setStatus(st, "অফলাইন QR তৈরি করা যায়নি: " + (e && e.message ? e.message : e), "err");
-  }
-  $("#offStart").disabled = false;
-});
-$("#offScan").addEventListener("click", async () => {
-  const st = $("#rStatus");
-  const t = await scanQR("user", "ফোনে দেখানো QR কোডটি এই ক্যামেরার সামনে ধরুন");
-  releaseScan();
-  if (t === undefined) { setStatus(st, "ক্যামেরার অনুমতি দিন", "err"); return; }
-  if (!t) return;
-  if (!t.startsWith("ms1:")) { setStatus(st, "এটি অফলাইন QR নয়। ফোনে দেখানো QR ধরুন।", "err"); return; }
-  try{
-    await rPc.setRemoteDescription({ type: "answer", sdp: await unpack(t) });
-    setStatus(st, "সংযোগ হচ্ছে…");
-  }catch(e){
-    setStatus(st, "জোড়া লাগানো যায়নি: " + (e && e.message ? e.message : e) + "। আবার QR তৈরি করুন।", "err");
-  }
-});
-
-/* ---- receiver-side hand detection ---- */
-let rConn = null, rRunning = false, rGrabbed = false, rOpenT = 0, rCool = 0, rLastT = -1, rStream = null, rSeeLast = "";
-const SEE = { fist: "মুঠো ✊", open: "খোলা হাত ✋", other: "হাত দেখছি (অস্পষ্ট)", none: "হাত দেখা যাচ্ছে না" };
-
-$("#rGest").addEventListener("click", async () => {
-  const msg = $("#rMsg");
-  $("#rGest").disabled = true;
-  try{
-    msg.textContent = "ক্যামেরা চালু হচ্ছে…";
-    rStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-    const v = $("#rCam");
-    v.srcObject = rStream;
-    await v.play();
-    $("#rPreview").hidden = false;
-    await ensureLandmarker(msg);
-    rRunning = true; rLastT = -1;
-    if (rConn && rConn.open) { try{ rConn.send({ t: "cam", on: true }); }catch(e){} }
-    msg.textContent = "তৈরি। ফোনে মুঠো করে ফাইল ধরুন, তারপর এই ক্যামেরার সামনে হাত খুলুন ✋";
-    rTick();
-  }catch(e){
-    rRunning = false;
-    $("#rGest").disabled = false;
-    msg.textContent = "চালু করা যায়নি: " + (e && e.message ? e.message : e);
-  }
-});
-
-function rTick(){
-  if (!rRunning) return;
-  const v = $("#rCam");
-  if (v.readyState >= 2 && v.currentTime !== rLastT) {
-    rLastT = v.currentTime;
-    let res = null;
-    try{ res = landmarker.detectForVideo(v, performance.now()); }catch(e){}
-    onRHand(res && res.landmarks && res.landmarks[0]);
-  }
-  requestAnimationFrame(rTick);
-}
-
-function onRHand(lm){
-  const now = performance.now();
-  const s = lm ? classify(lm) : "none";
-  if (s !== rSeeLast) { rSeeLast = s; $("#rSee").textContent = "ক্যামেরা দেখছে: " + SEE[s]; }
-  if (s !== "open") rOpenT = 0; else if (!rOpenT) rOpenT = now;
-  if (rGrabbed && rConn && rConn.open && rOpenT && now - rOpenT > 200 && now > rCool) {
-    rGrabbed = false;
-    rCool = now + 2500;
-    rConn.send({ t: "pull" });
-    setStatus($("#rStatus"), "হাত খোলা দেখেছি। ফাইল চেয়েছি…");
-  }
-}
-
-function addReceived(meta, blob){
-  const url = URL.createObjectURL(blob);
-  const box = document.createElement("div");
-  box.className = "card got";
-  const name = document.createElement("div");
-  name.className = "name";
-  name.textContent = meta.name + " · " + fmt(meta.size);
-  box.appendChild(name);
-
-  const t = meta.type || "";
-  let media = null;
-  if (t.startsWith("image/")) { media = document.createElement("img"); media.src = url; media.alt = meta.name; }
-  else if (t.startsWith("video/")) { media = document.createElement("video"); media.src = url; media.controls = true; media.playsInline = true; media.autoplay = true; media.muted = true; }
-  else if (t.startsWith("audio/")) { media = document.createElement("audio"); media.src = url; media.controls = true; }
-  if (media) box.appendChild(media);
-
-  const row = document.createElement("div");
-  row.className = "row";
-  const open = document.createElement("a");
-  open.className = "btn ghost"; open.href = url; open.target = "_blank"; open.rel = "noopener"; open.textContent = "খুলুন";
-  const dl = document.createElement("a");
-  dl.className = "btn"; dl.href = url; dl.download = meta.name; dl.textContent = "ডাউনলোড";
-  row.append(open, dl);
-  box.appendChild(row);
-
-  $("#inbox").prepend(box);
-  box.scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
-/* =============== SENDER =============== */
-let files = [], sPeer = null, conn = null, sending = false;
-let camStream = null, landmarker = null, running = false;
-let grabbed = false, fistT = 0, openT = 0, cool = 0, lastT = -1;
-let senderReady = false, remoteRelease = false;
-
-function initSender(){
-  if (senderReady) return;
-  senderReady = true;
-  const last = store.get("ms_last");
-  if (last) $("#lastBtn").hidden = false;
-
-  $("#pick").addEventListener("click", () => $("#fileInput").click());
-  $("#fileInput").addEventListener("change", e => {
-    files = Array.from(e.target.files || []);
-    const ul = $("#fileList");
-    ul.innerHTML = "";
-    files.forEach(f => {
-      const li = document.createElement("li");
-      const a = document.createElement("span"); a.textContent = f.name;
-      const b = document.createElement("span"); b.textContent = fmt(f.size); b.className = "muted";
-      li.append(a, b); ul.appendChild(li);
-    });
-    refreshButtons();
-  });
-  $("#scan").addEventListener("click", async () => {
-    const t = await scanQR("environment", "অন্য ডিভাইসের QR কোডটি ক্যামেরার সামনে ধরুন");
-    if (t === undefined) { setStatus($("#sStatus"), "ক্যামেরার অনুমতি দিন (অথবা কোড লিখুন)", "err"); return; }
-    if (t === null) return;
-    if (t.startsWith("ms1:")) { await offlineAnswer(t); }
-    else { releaseScan(); connectTo(t); }
-  });
-  $("#scanCancel").addEventListener("click", cancelScan);
-  $("#qrShowCancel").addEventListener("click", () => { $("#qrShow").hidden = true; });
-  $("#codeGo").addEventListener("click", () => connectTo($("#codeIn").value));
-  $("#lastBtn").addEventListener("click", () => connectTo(store.get("ms_last")));
-  $("#gStart").addEventListener("click", startGesture);
-  $("#sendNow").addEventListener("click", () => { if (!sending) sendFiles(); });
-}
-
-function refreshButtons(){
-  const ok = files.length > 0 && conn && conn.open;
-  $("#gStart").disabled = !ok || running;
-  $("#sendNow").disabled = !ok || sending;
-}
-
-function setOrb(state, emoji){
-  const o = $("#orb");
-  o.dataset.s = state;
-  o.textContent = emoji;
-}
-
-function attachSender(c){
-  c.on("data", d => {
-    if (d && d.t === "cam") {
-      remoteRelease = !!d.on;
-      if (remoteRelease) $("#gMsg").textContent = "অন্য ডিভাইসের ক্যামেরা চালু আছে। ফাইল ধরে ওর সামনে হাত খুলুন।";
-    } else if (d && d.t === "pull") {
-      if (sending) return;
-      grabbed = false; fistT = 0; cool = performance.now() + 2500;
-      sendFiles();
-    }
-  });
-  c.on("open", () => {
-    $("#qrShow").hidden = true;
-    setStatus($("#sStatus"), "যুক্ত হয়েছে ✓", "ok");
-    buzz(60);
-    refreshButtons();
-  });
-  c.on("close", () => { setStatus($("#sStatus"), "সংযোগ বিচ্ছিন্ন হয়েছে। আবার যুক্ত হন।", "err"); refreshButtons(); });
-}
-
-function connectTo(raw){
-  const code = (raw || "").trim().toLowerCase();
-  if (!code) { setStatus($("#sStatus"), "কোড লিখুন বা QR স্ক্যান করুন", "err"); return; }
-  if (typeof Peer === "undefined") { setStatus($("#sStatus"), "অনলাইন লাইব্রেরি নেই। “QR স্ক্যান করুন” দিয়ে অফলাইন QR পদ্ধতি ব্যবহার করুন।", "err"); return; }
-  setStatus($("#sStatus"), "যুক্ত হচ্ছে…");
-  if (sPeer) { try{ sPeer.destroy(); }catch(e){} }
-  sPeer = new Peer();
-  let done = false;
-  const fail = msg => { if (done) return; done = true; setStatus($("#sStatus"), msg, "err"); refreshButtons(); };
-  const timer = setTimeout(() => fail("যুক্ত হওয়া যায়নি। অন্য ডিভাইসের পেজ খোলা আছে কিনা দেখুন। ইন্টারনেট না থাকলে “QR স্ক্যান করুন” দিয়ে অফলাইন পদ্ধতিতে জোড়া লাগান।"), 15000);
-  sPeer.on("error", e => { clearTimeout(timer); fail(e.type === "peer-unavailable" ? "এই কোডের ডিভাইস পাওয়া যায়নি" : "সমস্যা: " + e.type + "। ইন্টারনেট না থাকলে অফলাইন QR পদ্ধতি ব্যবহার করুন।"); });
-  sPeer.on("open", () => {
-    conn = sPeer.connect(code, { reliable: true });
-    attachSender(conn);
-    conn.on("open", () => {
-      clearTimeout(timer); done = true;
-      store.set("ms_last", code);
-      $("#lastBtn").hidden = false;
-    });
-  });
-}
-
-/* offline pairing, phone side: scan the other device's offer QR, show an answer QR */
-let sPc = null;
-async function offlineAnswer(text){
-  setStatus($("#sStatus"), "অফলাইনে জোড়া লাগানো হচ্ছে…");
-  try{
-    const offerSdp = await unpack(text);
-    if (sPc) { try{ sPc.close(); }catch(e){} }
-    const pc = new RTCPeerConnection({ iceServers: [] });
-    sPc = pc;
-    pc.ondatachannel = e => { conn = wrapDC(e.channel); attachSender(conn); };
-    await pc.setRemoteDescription({ type: "offer", sdp: offerSdp });
-    await pc.setLocalDescription(await pc.createAnswer());
-    await gathered(pc);
-    const code = await pack(slim(pc.localDescription.sdp));
-    releaseScan();
-    drawQR($("#qrBig"), code, Math.min(window.innerWidth - 40, 520));
-    $("#qrShow").hidden = false;
-    setStatus($("#sStatus"), "এখন অন্য ডিভাইসে “ফোনের QR স্ক্যান করুন” চাপুন");
-  }catch(e){
-    releaseScan();
-    setStatus($("#sStatus"), "অফলাইন জোড়া লাগানো যায়নি: " + (e && e.message ? e.message : e), "err");
-  }
-}
-
-/* ---- QR scanner (shared) ---- */
+/* =============== SHARED QR SCANNER =============== */
 let scanStream = null, scanning = false, scanDone = null;
 async function scanQR(facing, hint){
   try{
@@ -667,17 +456,19 @@ function cancelScan(){
   $("#scanner").hidden = true;
   if (scanDone) { scanDone(null); scanDone = null; }
 }
+$("#scanCancel").addEventListener("click", cancelScan);
 
-/* ---- gesture ---- */
+/* =============== HAND DETECTION (shared) =============== */
 const MP_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm";
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
+const SEE = { fist: "Fist ✊", open: "Open hand ✋", other: "Hand detected (unclear)", none: "No hand in view" };
+let landmarker = null, loadingLm = null;
 
-let loadingLm = null;
 function ensureLandmarker(msgEl){
   if (landmarker) return Promise.resolve();
   if (loadingLm) return loadingLm;
-  msgEl.textContent = "হাত চেনার মডেল লোড হচ্ছে… (প্রথমবার একটু সময় লাগবে)";
+  msgEl.textContent = "Loading the hand model… (the first time takes a moment)";
   loadingLm = (async () => {
     const mp = await import(MP_URL);
     const fs = await mp.FilesetResolver.forVisionTasks(WASM_URL);
@@ -688,33 +479,6 @@ function ensureLandmarker(msgEl){
   })();
   loadingLm.catch(() => { loadingLm = null; });
   return loadingLm;
-}
-
-async function startGesture(){
-  const msg = $("#gMsg");
-  $("#gStart").disabled = true;
-  try{
-    msg.textContent = "ক্যামেরা চালু হচ্ছে…";
-    camStream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
-    const v = $("#cam");
-    v.srcObject = camStream;
-    await v.play();
-    $("#preview").hidden = false;
-
-    await ensureLandmarker(msg);
-    try{ if (navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch(e){}
-
-    running = true; grabbed = false; fistT = openT = 0; lastT = -1;
-    setOrb("ready", "✋");
-    msg.textContent = "তৈরি। হাত দেখান, তারপর মুঠো করুন ✊";
-    tick();
-  }catch(e){
-    running = false;
-    $("#gStart").disabled = false;
-    msg.textContent = "চালু করা যায়নি: " + (e && e.message ? e.message : e) + " — “এখনই পাঠান” বাটন দিয়েও পাঠাতে পারেন।";
-  }
-  refreshButtons();
 }
 
 function classify(lm){
@@ -732,6 +496,385 @@ function classify(lm){
   return "other";
 }
 
+/* =============== RECEIVER =============== */
+let rPeer = null, rPc = null, offHold = null, rConn = null, rMode = null;
+let rRunning = false, rGrabbed = false, rOpenT = 0, rCool = 0, rLastT = -1, rStream = null, rSeeLast = "";
+
+function startReceiver(){ setRMode("local"); }
+
+function setRMode(m){
+  rMode = m;
+  document.querySelectorAll("[data-rmode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.rmode === m)));
+  $("#rLocal").hidden = m !== "local";
+  $("#rOnline").hidden = m !== "online";
+  if (m === "local") makeOffer();
+  else startOnlinePeer();
+}
+document.querySelectorAll("[data-rmode]").forEach(b => b.addEventListener("click", () => setRMode(b.dataset.rmode)));
+
+/* -- no-internet pairing (QR exchange) -- */
+async function makeOffer(){
+  const st = $("#rStatus");
+  $("#offRefresh").disabled = true;
+  $("#offQr").innerHTML = "";
+  setStatus(st, "Creating the QR code…");
+  try{
+    // an active camera lets Chrome put the real local address into the QR
+    if (!offHold) { try{ offHold = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); }catch(e){} }
+    if (rPc) { try{ rPc.close(); }catch(e){} }
+    const pc = new RTCPeerConnection({ iceServers: [] });
+    rPc = pc;
+    const w = wrapDC(pc.createDataChannel("fs"));
+    receiveFrom(w);
+    w.on("open", () => {
+      setStatus(st, "Phone connected (no internet needed). Now send from your phone.", "ok");
+      if (offHold) { offHold.getTracks().forEach(t => t.stop()); offHold = null; }
+    });
+    await pc.setLocalDescription(await pc.createOffer());
+    await gathered(pc);
+    const code = await pack(slim(pc.localDescription.sdp));
+    drawQR($("#offQr"), code, Math.min(window.innerWidth - 80, 440));
+    setStatus(st, "Step 1: scan this QR with your phone.");
+  }catch(e){
+    setStatus(st, "Could not create the QR code: " + msgOf(e), "err");
+  }
+  $("#offRefresh").disabled = false;
+}
+$("#offRefresh").addEventListener("click", makeOffer);
+$("#offScan").addEventListener("click", async () => {
+  const st = $("#rStatus");
+  const t = await scanQR("user", "Hold the QR shown on your phone up to this camera");
+  releaseScan();
+  if (t === undefined) { setStatus(st, "Please allow camera access.", "err"); return; }
+  if (!t) return;
+  if (!t.startsWith("ms1:")) { setStatus(st, "That is not a FistShare QR. Use the one shown on your phone.", "err"); return; }
+  if (!rPc) { setStatus(st, "Create a new QR first.", "err"); return; }
+  try{
+    await rPc.setRemoteDescription({ type: "answer", sdp: await unpack(t) });
+    setStatus(st, "Connecting…");
+  }catch(e){
+    setStatus(st, "Could not pair: " + msgOf(e) + " Create a new QR and try again.", "err");
+  }
+});
+
+/* -- online pairing (PeerJS, only started when chosen) -- */
+function startOnlinePeer(){
+  if (rPeer) return;
+  if (typeof Peer === "undefined" || !navigator.onLine) {
+    setStatus($("#rStatus"), "No internet right now. Use the “No internet” tab instead.", "err");
+    return;
+  }
+  openReceiverPeer(store.get("fs_rid") || "fs-" + rand(6));
+}
+function openReceiverPeer(id){
+  setStatus($("#rStatus"), "Connecting to the pairing service…");
+  rPeer = new Peer(id);
+  rPeer.on("open", pid => {
+    store.set("fs_rid", pid);
+    $("#rCode").textContent = pid;
+    drawQR($("#qr"), pid, 200);
+    setStatus($("#rStatus"), "Waiting for your phone…");
+  });
+  rPeer.on("connection", conn => {
+    setStatus($("#rStatus"), "Phone connected. Now send from your phone.", "ok");
+    receiveFrom(conn);
+  });
+  rPeer.on("disconnected", () => { if (navigator.onLine) { try{ rPeer.reconnect(); }catch(e){} } });
+  rPeer.on("error", e => {
+    if (e.type === "unavailable-id") { store.del("fs_rid"); try{ rPeer.destroy(); }catch(x){} rPeer = null; openReceiverPeer("fs-" + rand(6)); }
+    else setStatus($("#rStatus"), "Could not reach the pairing service (" + e.type + "). Use the “No internet” tab.", "err");
+  });
+}
+
+function receiveFrom(conn){
+  let cur = null;
+  rConn = conn;
+  const announce = () => { try{ conn.send({ t: "cam", on: rRunning }); }catch(e){} };
+  if (conn.open) announce(); else conn.on("open", announce);
+  conn.on("data", d => {
+    if (d && d.t === "grab") {
+      rGrabbed = true;
+      setStatus($("#rStatus"), "Your phone is holding the files. Open your hand in front of this device ✋", "ok");
+    } else if (d && d.t === "drop") {
+      rGrabbed = false;
+    } else if (d && d.t === "meta") {
+      cur = { meta: d, chunks: [], got: 0 };
+      setStatus($("#rStatus"), "Receiving: " + d.name + " (" + fmt(d.size) + ")");
+    } else if (d && d.t === "end") {
+      if (!cur) return;
+      const blob = new Blob(cur.chunks, { type: cur.meta.type || "application/octet-stream" });
+      addReceived(cur.meta, blob);
+      setStatus($("#rStatus"), "File received ✓", "ok");
+      buzz(80);
+      cur = null;
+    } else if (cur && (d instanceof ArrayBuffer || ArrayBuffer.isView(d))) {
+      cur.chunks.push(d);
+      cur.got += d.byteLength;
+      const pct = Math.min(100, Math.round(cur.got / Math.max(1, cur.meta.size) * 100));
+      setStatus($("#rStatus"), "Receiving: " + cur.meta.name + " — " + pct + "%");
+    }
+  });
+  conn.on("close", () => setStatus($("#rStatus"), "Phone disconnected. Pair again to continue.", "err"));
+}
+
+/* -- hand detection on the receiving device -- */
+$("#rGest").addEventListener("click", async () => {
+  const msg = $("#rMsg");
+  $("#rGest").disabled = true;
+  try{
+    msg.textContent = "Starting the camera…";
+    rStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    const v = $("#rCam");
+    v.srcObject = rStream;
+    await v.play();
+    $("#rPreview").hidden = false;
+    await ensureLandmarker(msg);
+    rRunning = true; rLastT = -1;
+    if (rConn && rConn.open) { try{ rConn.send({ t: "cam", on: true }); }catch(e){} }
+    msg.textContent = "Ready. Make a fist on your phone to grab the files, then open your hand in front of this camera ✋";
+    rTick();
+  }catch(e){
+    rRunning = false;
+    $("#rGest").disabled = false;
+    msg.textContent = "Could not start: " + msgOf(e);
+  }
+});
+
+function rTick(){
+  if (!rRunning) return;
+  const v = $("#rCam");
+  if (v.readyState >= 2 && v.currentTime !== rLastT) {
+    rLastT = v.currentTime;
+    let res = null;
+    try{ res = landmarker.detectForVideo(v, performance.now()); }catch(e){}
+    onRHand(res && res.landmarks && res.landmarks[0]);
+  }
+  requestAnimationFrame(rTick);
+}
+
+function onRHand(lm){
+  const now = performance.now();
+  const s = lm ? classify(lm) : "none";
+  if (s !== rSeeLast) { rSeeLast = s; $("#rSee").textContent = "Camera sees: " + SEE[s]; }
+  if (s !== "open") rOpenT = 0; else if (!rOpenT) rOpenT = now;
+  if (rGrabbed && rConn && rConn.open && rOpenT && now - rOpenT > 200 && now > rCool) {
+    rGrabbed = false;
+    rCool = now + 2500;
+    rConn.send({ t: "pull" });
+    setStatus($("#rStatus"), "Open hand seen. Requesting the files…");
+  }
+}
+
+/* -- received files: open, download, or save to Photos / Files -- */
+function addReceived(meta, blob){
+  const url = URL.createObjectURL(blob);
+  const type = meta.type || "application/octet-stream";
+  const file = new File([blob], meta.name, { type });
+  const box = document.createElement("div");
+  box.className = "card got stack";
+
+  const name = document.createElement("div");
+  name.className = "name";
+  name.textContent = meta.name + " · " + fmt(meta.size);
+  box.appendChild(name);
+
+  let media = null;
+  if (type.startsWith("image/")) { media = document.createElement("img"); media.src = url; media.alt = meta.name; }
+  else if (type.startsWith("video/")) { media = document.createElement("video"); media.src = url; media.controls = true; media.playsInline = true; media.autoplay = true; media.muted = true; }
+  else if (type.startsWith("audio/")) { media = document.createElement("audio"); media.src = url; media.controls = true; }
+  if (media) box.appendChild(media);
+
+  const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  const isMedia = type.startsWith("image/") || type.startsWith("video/");
+  const note = document.createElement("p");
+  note.className = "muted";
+  note.style.margin = "0";
+
+  if (canShare) {
+    const save = document.createElement("button");
+    save.type = "button";
+    save.textContent = isMedia ? "Save to Photos / Gallery" : "Save to Files";
+    save.addEventListener("click", async () => {
+      try{
+        await navigator.share({ files: [file], title: meta.name });
+      }catch(e){
+        if (e && e.name !== "AbortError") { note.textContent = "Saving failed: " + msgOf(e) + ". Try Download instead."; }
+      }
+    });
+    box.appendChild(save);
+    note.textContent = isMedia
+      ? "In the share sheet choose “Save Image” / “Save Video” (iPhone) or Gallery / Photos (Android)."
+      : "In the share sheet choose “Save to Files” or your Files app.";
+    box.appendChild(note);
+  }
+
+  const row = document.createElement("div");
+  row.className = "row";
+  const open = document.createElement("a");
+  open.className = "btn ghost"; open.href = url; open.target = "_blank"; open.rel = "noopener"; open.textContent = "Open";
+  const dl = document.createElement("a");
+  dl.className = canShare ? "btn ghost" : "btn"; dl.href = url; dl.download = meta.name; dl.textContent = "Download";
+  row.append(open, dl);
+  box.appendChild(row);
+
+  $("#inbox").prepend(box);
+  box.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* =============== SENDER =============== */
+let files = [], sPeer = null, conn = null, sending = false, sPc = null;
+let camStream = null, running = false;
+let grabbed = false, fistT = 0, openT = 0, cool = 0, lastT = -1, seeLast = "";
+let senderReady = false, remoteRelease = false;
+
+function initSender(){
+  if (senderReady) return;
+  senderReady = true;
+  if (store.get("fs_last")) $("#lastBtn").hidden = false;
+
+  $("#pick").addEventListener("click", () => $("#fileInput").click());
+  $("#fileInput").addEventListener("change", e => {
+    files = Array.from(e.target.files || []);
+    const ul = $("#fileList");
+    ul.innerHTML = "";
+    files.forEach(f => {
+      const li = document.createElement("li");
+      const a = document.createElement("span"); a.textContent = f.name;
+      const b = document.createElement("span"); b.textContent = fmt(f.size); b.className = "muted";
+      li.append(a, b); ul.appendChild(li);
+    });
+    refreshButtons();
+  });
+
+  document.querySelectorAll("[data-smode]").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("[data-smode]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+    $("#sLocal").hidden = b.dataset.smode !== "local";
+    $("#sOnline").hidden = b.dataset.smode !== "online";
+  }));
+
+  const scanHandler = async () => {
+    const t = await scanQR("environment", "Hold the other device’s QR code in front of the camera");
+    if (t === undefined) { setStatus($("#sStatus"), "Please allow camera access (or type the code on the Online tab).", "err"); return; }
+    if (t === null) return;
+    if (t.startsWith("ms1:")) { await offlineAnswer(t); }
+    else { releaseScan(); connectTo(t); }
+  };
+  $("#scanLocal").addEventListener("click", scanHandler);
+  $("#scanOnline").addEventListener("click", scanHandler);
+  $("#qrShowCancel").addEventListener("click", () => { $("#qrShow").hidden = true; });
+  $("#codeGo").addEventListener("click", () => connectTo($("#codeIn").value));
+  $("#lastBtn").addEventListener("click", () => connectTo(store.get("fs_last")));
+  $("#gStart").addEventListener("click", startGesture);
+  $("#sendNow").addEventListener("click", () => { if (!sending) sendFiles(); });
+}
+
+function refreshButtons(){
+  const ok = files.length > 0 && conn && conn.open;
+  $("#gStart").disabled = !ok || running;
+  $("#sendNow").disabled = !ok || sending;
+}
+
+function setOrb(state, emoji){
+  const o = $("#orb");
+  o.dataset.s = state;
+  o.textContent = emoji;
+}
+
+function attachSender(c){
+  c.on("data", d => {
+    if (d && d.t === "cam") {
+      remoteRelease = !!d.on;
+      if (remoteRelease) $("#gMsg").textContent = "The other device’s camera is on. Grab the files, then open your hand in front of it.";
+    } else if (d && d.t === "pull") {
+      if (sending) return;
+      grabbed = false; fistT = 0; cool = performance.now() + 2500;
+      sendFiles();
+    }
+  });
+  c.on("open", () => {
+    $("#qrShow").hidden = true;
+    setStatus($("#sStatus"), "Connected ✓", "ok");
+    buzz(60);
+    refreshButtons();
+  });
+  c.on("close", () => { setStatus($("#sStatus"), "Disconnected. Pair again to continue.", "err"); refreshButtons(); });
+}
+
+/* -- no-internet pairing, phone side: scan the offer QR, then show an answer QR -- */
+async function offlineAnswer(text){
+  setStatus($("#sStatus"), "Pairing without internet…");
+  try{
+    const offerSdp = await unpack(text);
+    if (sPc) { try{ sPc.close(); }catch(e){} }
+    const pc = new RTCPeerConnection({ iceServers: [] });
+    sPc = pc;
+    pc.ondatachannel = e => { conn = wrapDC(e.channel); attachSender(conn); };
+    await pc.setRemoteDescription({ type: "offer", sdp: offerSdp });
+    await pc.setLocalDescription(await pc.createAnswer());
+    await gathered(pc);
+    const code = await pack(slim(pc.localDescription.sdp));
+    releaseScan();
+    drawQR($("#qrBig"), code, Math.min(window.innerWidth - 40, 520));
+    $("#qrShow").hidden = false;
+    setStatus($("#sStatus"), "Now tap “Scan the phone’s QR” on the other device.");
+  }catch(e){
+    releaseScan();
+    setStatus($("#sStatus"), "Could not pair without internet: " + msgOf(e), "err");
+  }
+}
+
+/* -- online pairing (PeerJS) -- */
+function connectTo(raw){
+  const code = (raw || "").trim().toLowerCase();
+  if (!code) { setStatus($("#sStatus"), "Type a code or scan a QR first.", "err"); return; }
+  if (typeof Peer === "undefined" || !navigator.onLine) { setStatus($("#sStatus"), "No internet right now. Use the “No internet” tab and scan the QR.", "err"); return; }
+  setStatus($("#sStatus"), "Connecting…");
+  if (sPeer) { try{ sPeer.destroy(); }catch(e){} }
+  sPeer = new Peer();
+  let done = false;
+  const fail = msg => { if (done) return; done = true; setStatus($("#sStatus"), msg, "err"); refreshButtons(); };
+  const timer = setTimeout(() => fail("Could not connect. Check that the other device’s page is open, or use the “No internet” tab."), 15000);
+  sPeer.on("error", e => { clearTimeout(timer); fail(e.type === "peer-unavailable" ? "No device found for that code." : "Problem: " + e.type + ". Try the “No internet” tab."); });
+  sPeer.on("open", () => {
+    conn = sPeer.connect(code, { reliable: true });
+    attachSender(conn);
+    conn.on("open", () => {
+      clearTimeout(timer); done = true;
+      store.set("fs_last", code);
+      $("#lastBtn").hidden = false;
+    });
+  });
+}
+
+/* -- gestures on the phone -- */
+async function startGesture(){
+  const msg = $("#gMsg");
+  $("#gStart").disabled = true;
+  try{
+    msg.textContent = "Starting the camera…";
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    const v = $("#cam");
+    v.srcObject = camStream;
+    await v.play();
+    $("#preview").hidden = false;
+
+    await ensureLandmarker(msg);
+    try{ if (navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch(e){}
+
+    running = true; grabbed = false; fistT = openT = 0; lastT = -1;
+    setOrb("ready", "✋");
+    msg.textContent = "Ready. Show your hand, then make a fist ✊";
+    tick();
+  }catch(e){
+    running = false;
+    $("#gStart").disabled = false;
+    msg.textContent = "Could not start: " + msgOf(e) + " You can still use “Send now”.";
+  }
+  refreshButtons();
+}
+
 function tick(){
   if (!running) return;
   const v = $("#cam");
@@ -744,11 +887,10 @@ function tick(){
   requestAnimationFrame(tick);
 }
 
-let seeLast = "";
 function onHand(lm){
   const now = performance.now();
   const s = lm ? classify(lm) : "none";
-  if (s !== seeLast) { seeLast = s; $("#gSee").textContent = "ক্যামেরা দেখছে: " + SEE[s]; }
+  if (s !== seeLast) { seeLast = s; $("#gSee").textContent = "Camera sees: " + SEE[s]; }
   if (s !== "fist") fistT = 0; else if (!fistT) fistT = now;
   if (s !== "open") openT = 0; else if (!openT) openT = now;
 
@@ -756,11 +898,11 @@ function onHand(lm){
     if (!(conn && conn.open) || !files.length) return;
     grabbed = true;
     setOrb("grabbed", "✊");
-    $("#gMsg").textContent = "ফাইল মুঠোয় আছে। অন্য ডিভাইসের ক্যামেরার সামনে হাত খুলুন ✋";
+    $("#gMsg").textContent = "Files are in your fist. Open your hand in front of the other device’s camera ✋";
     try{ conn.send({ t: "grab" }); }catch(e){}
     buzz(60);
   } else if (grabbed && !remoteRelease && openT && now - openT > 200) {
-    // phone's own camera saw the open hand (only when the other device's camera is off)
+    // the phone’s own camera saw the open hand (only when the other device’s camera is off)
     grabbed = false;
     cool = now + 2500;
     fistT = 0;
@@ -770,8 +912,8 @@ function onHand(lm){
 }
 
 async function sendFiles(){
-  if (!(conn && conn.open)) { $("#gMsg").textContent = "ডিভাইস যুক্ত নেই। আগে জোড়া লাগান।"; return; }
-  if (!files.length) { $("#gMsg").textContent = "আগে ফাইল বাছুন।"; return; }
+  if (!(conn && conn.open)) { $("#gMsg").textContent = "No device connected. Pair first."; return; }
+  if (!files.length) { $("#gMsg").textContent = "Choose files first."; return; }
   sending = true; refreshButtons();
   const CH = 64 * 1024;
   const bar = $("#bar"), barI = $("#barI");
@@ -780,24 +922,24 @@ async function sendFiles(){
   try{
     for (let i = 0; i < files.length; i++) {
       const f = files[i];
-      $("#gMsg").textContent = "পাঠানো হচ্ছে: " + f.name + " (" + (i+1) + "/" + files.length + ")";
+      $("#gMsg").textContent = "Sending: " + f.name + " (" + (i+1) + "/" + files.length + ")";
       conn.send({ t: "meta", name: f.name, type: f.type, size: f.size });
       let off = 0;
       while (off < f.size) {
         const buf = await f.slice(off, off + CH).arrayBuffer();
         while (conn.dataChannel && conn.dataChannel.bufferedAmount > 1048576) await sleep(15);
-        if (!conn.open) throw new Error("সংযোগ কেটে গেছে");
+        if (!conn.open) throw new Error("The connection was lost");
         conn.send(buf);
         off += buf.byteLength;
         barI.style.width = Math.round(off / Math.max(1, f.size) * 100) + "%";
       }
       conn.send({ t: "end" });
     }
-    $("#gMsg").textContent = "পাঠানো হয়েছে ✓ আবার পাঠাতে মুঠো করুন।";
+    $("#gMsg").textContent = "Sent ✓ Make a fist to send again.";
     buzz([60, 40, 60]);
     setTimeout(() => { if (running) setOrb("ready", "✋"); bar.hidden = true; }, 1800);
   }catch(e){
-    $("#gMsg").textContent = "পাঠানো যায়নি: " + (e && e.message ? e.message : e);
+    $("#gMsg").textContent = "Could not send: " + msgOf(e);
     setOrb(running ? "ready" : "idle", "✋");
   }
   sending = false; refreshButtons();
