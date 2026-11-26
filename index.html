@@ -93,6 +93,14 @@ ul.files li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:
     <div class="code" id="rCode"></div>
     <p class="muted" style="text-align:center;margin-top:8px">QR স্ক্যান না হলে ফোনে এই কোডটি লিখুন</p>
   </div>
+  <div class="card">
+    <h2>হাত দেখে ফাইল নিন</h2>
+    <p class="muted">এই ডিভাইসের ক্যামেরা চালু করলে, ফোনে মুঠো করার পর এর সামনে হাত খুললেই ফাইল আসবে।</p>
+    <div class="preview" id="rPreview" hidden><video id="rCam" playsinline muted></video></div>
+    <p id="rSee" class="muted" style="margin-top:10px"></p>
+    <p id="rMsg" class="muted"></p>
+    <button id="rGest">হাত চেনা চালু করুন</button>
+  </div>
   <div id="inbox"></div>
 </section>
 
@@ -122,6 +130,7 @@ ul.files li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:
   <div class="card">
     <h2>মুঠো দিয়ে পাঠান</h2>
     <div class="orb-wrap"><div class="orb" id="orb" data-s="idle">✋</div></div>
+    <p id="gSee" class="muted" style="text-align:center;margin-bottom:4px"></p>
     <p id="gMsg" class="muted" style="text-align:center">ফাইল বাছুন ও ডিভাইস যুক্ত করুন, তারপর চালু করুন।</p>
     <div class="preview" id="preview" hidden><video id="cam" playsinline muted></video></div>
     <div class="bar" id="bar" hidden><i id="barI"></i></div>
@@ -129,7 +138,7 @@ ul.files li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:
       <button id="gStart" disabled>জেসচার চালু করুন</button>
       <button id="sendNow" class="ghost" disabled>এখনই পাঠান</button>
     </div>
-    <p class="muted" style="margin-top:12px">সামনের ক্যামেরার সামনে হাত ধরুন। মুঠো করলে ফাইল “ধরা” হবে, হাত খুললেই চলে যাবে।</p>
+    <p class="muted" style="margin-top:12px">ফোনের সামনের ক্যামেরার সামনে মুঠো করলে ফাইল “ধরা” হবে। এরপর অন্য ডিভাইসের ক্যামেরার সামনে হাত খুললে ফাইল চলে যাবে।</p>
   </div>
 </section>
 
@@ -199,8 +208,16 @@ function openReceiverPeer(id){
 
 function receiveFrom(conn){
   let cur = null;
+  rConn = conn;
+  const announce = () => { try{ conn.send({ t: "cam", on: rRunning }); }catch(e){} };
+  if (conn.open) announce(); else conn.on("open", announce);
   conn.on("data", d => {
-    if (d && d.t === "meta") {
+    if (d && d.t === "grab") {
+      rGrabbed = true;
+      setStatus($("#rStatus"), "ফোন ফাইল ধরেছে। এই ডিভাইসের সামনে হাত খুলুন ✋", "ok");
+    } else if (d && d.t === "drop") {
+      rGrabbed = false;
+    } else if (d && d.t === "meta") {
       cur = { meta: d, chunks: [], got: 0 };
       setStatus($("#rStatus"), "আসছে: " + d.name + " (" + fmt(d.size) + ")");
     } else if (d && d.t === "end") {
@@ -218,6 +235,58 @@ function receiveFrom(conn){
     }
   });
   conn.on("close", () => setStatus($("#rStatus"), "ফোন সংযোগ বিচ্ছিন্ন। আবার জোড়া লাগান।", "err"));
+}
+
+/* ---- receiver-side hand detection ---- */
+let rConn = null, rRunning = false, rGrabbed = false, rOpenT = 0, rCool = 0, rLastT = -1, rStream = null, rSeeLast = "";
+const SEE = { fist: "মুঠো ✊", open: "খোলা হাত ✋", other: "হাত দেখছি (অস্পষ্ট)", none: "হাত দেখা যাচ্ছে না" };
+
+$("#rGest").addEventListener("click", async () => {
+  const msg = $("#rMsg");
+  $("#rGest").disabled = true;
+  try{
+    msg.textContent = "ক্যামেরা চালু হচ্ছে…";
+    rStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+    const v = $("#rCam");
+    v.srcObject = rStream;
+    await v.play();
+    $("#rPreview").hidden = false;
+    await ensureLandmarker(msg);
+    rRunning = true; rLastT = -1;
+    if (rConn && rConn.open) { try{ rConn.send({ t: "cam", on: true }); }catch(e){} }
+    msg.textContent = "তৈরি। ফোনে মুঠো করে ফাইল ধরুন, তারপর এই ক্যামেরার সামনে হাত খুলুন ✋";
+    rTick();
+  }catch(e){
+    rRunning = false;
+    $("#rGest").disabled = false;
+    msg.textContent = "চালু করা যায়নি: " + (e && e.message ? e.message : e);
+  }
+});
+
+function rTick(){
+  if (!rRunning) return;
+  const v = $("#rCam");
+  if (v.readyState >= 2 && v.currentTime !== rLastT) {
+    rLastT = v.currentTime;
+    let res = null;
+    try{ res = landmarker.detectForVideo(v, performance.now()); }catch(e){}
+    onRHand(res && res.landmarks && res.landmarks[0]);
+  }
+  requestAnimationFrame(rTick);
+}
+
+function onRHand(lm){
+  const now = performance.now();
+  const s = lm ? classify(lm) : "none";
+  if (s !== rSeeLast) { rSeeLast = s; $("#rSee").textContent = "ক্যামেরা দেখছে: " + SEE[s]; }
+  if (s !== "open") rOpenT = 0; else if (!rOpenT) rOpenT = now;
+  if (rGrabbed && rConn && rConn.open && rOpenT && now - rOpenT > 200 && now > rCool) {
+    rGrabbed = false;
+    rCool = now + 2500;
+    rConn.send({ t: "pull" });
+    setStatus($("#rStatus"), "হাত খোলা দেখেছি। ফাইল চেয়েছি…");
+  }
 }
 
 function addReceived(meta, blob){
@@ -253,7 +322,7 @@ function addReceived(meta, blob){
 let files = [], sPeer = null, conn = null, sending = false;
 let camStream = null, landmarker = null, running = false;
 let grabbed = false, fistT = 0, openT = 0, cool = 0, lastT = -1;
-let senderReady = false;
+let senderReady = false, remoteRelease = false;
 
 function initSender(){
   if (senderReady) return;
@@ -306,6 +375,16 @@ function connectTo(raw){
   sPeer.on("error", e => { clearTimeout(timer); fail(e.type === "peer-unavailable" ? "এই কোডের ডিভাইস পাওয়া যায়নি" : "সমস্যা: " + e.type); });
   sPeer.on("open", () => {
     conn = sPeer.connect(code, { reliable: true });
+    conn.on("data", d => {
+      if (d && d.t === "cam") {
+        remoteRelease = !!d.on;
+        if (remoteRelease) $("#gMsg").textContent = "অন্য ডিভাইসের ক্যামেরা চালু আছে। ফাইল ধরে ওর সামনে হাত খুলুন।";
+      } else if (d && d.t === "pull") {
+        if (sending) return;
+        grabbed = false; fistT = 0; cool = performance.now() + 2500;
+        sendFiles();
+      }
+    });
     conn.on("open", () => {
       clearTimeout(timer); done = true;
       store.set("ms_last", code);
@@ -360,6 +439,23 @@ const MP_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+es
 const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm";
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";
 
+let loadingLm = null;
+function ensureLandmarker(msgEl){
+  if (landmarker) return Promise.resolve();
+  if (loadingLm) return loadingLm;
+  msgEl.textContent = "হাত চেনার মডেল লোড হচ্ছে… (প্রথমবার একটু সময় লাগবে)";
+  loadingLm = (async () => {
+    const mp = await import(MP_URL);
+    const fs = await mp.FilesetResolver.forVisionTasks(WASM_URL);
+    const make = delegate => mp.HandLandmarker.createFromOptions(fs, {
+      baseOptions: { modelAssetPath: MODEL_URL, delegate },
+      runningMode: "VIDEO", numHands: 1 });
+    try{ landmarker = await make("GPU"); }catch(e){ landmarker = await make("CPU"); }
+  })();
+  loadingLm.catch(() => { loadingLm = null; });
+  return loadingLm;
+}
+
 async function startGesture(){
   const msg = $("#gMsg");
   $("#gStart").disabled = true;
@@ -372,15 +468,7 @@ async function startGesture(){
     await v.play();
     $("#preview").hidden = false;
 
-    if (!landmarker) {
-      msg.textContent = "হাত চেনার মডেল লোড হচ্ছে… (প্রথমবার একটু সময় লাগবে)";
-      const mp = await import(MP_URL);
-      const fs = await mp.FilesetResolver.forVisionTasks(WASM_URL);
-      const make = delegate => mp.HandLandmarker.createFromOptions(fs, {
-        baseOptions: { modelAssetPath: MODEL_URL, delegate },
-        runningMode: "VIDEO", numHands: 1 });
-      try{ landmarker = await make("GPU"); }catch(e){ landmarker = await make("CPU"); }
-    }
+    await ensureLandmarker(msg);
     try{ if (navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch(e){}
 
     running = true; grabbed = false; fistT = openT = 0; lastT = -1;
@@ -422,9 +510,11 @@ function tick(){
   requestAnimationFrame(tick);
 }
 
+let seeLast = "";
 function onHand(lm){
   const now = performance.now();
   const s = lm ? classify(lm) : "none";
+  if (s !== seeLast) { seeLast = s; $("#gSee").textContent = "ক্যামেরা দেখছে: " + SEE[s]; }
   if (s !== "fist") fistT = 0; else if (!fistT) fistT = now;
   if (s !== "open") openT = 0; else if (!openT) openT = now;
 
@@ -432,12 +522,15 @@ function onHand(lm){
     if (!(conn && conn.open) || !files.length) return;
     grabbed = true;
     setOrb("grabbed", "✊");
-    $("#gMsg").textContent = "ফাইল মুঠোয় আছে। অন্য ডিভাইসের সামনে গিয়ে মুঠো খুলুন ✋";
+    $("#gMsg").textContent = "ফাইল মুঠোয় আছে। অন্য ডিভাইসের ক্যামেরার সামনে হাত খুলুন ✋";
+    try{ conn.send({ t: "grab" }); }catch(e){}
     buzz(60);
-  } else if (grabbed && openT && now - openT > 200) {
+  } else if (grabbed && !remoteRelease && openT && now - openT > 200) {
+    // phone's own camera saw the open hand (only when the other device's camera is off)
     grabbed = false;
     cool = now + 2500;
     fistT = 0;
+    try{ conn.send({ t: "drop" }); }catch(e){}
     sendFiles();
   }
 }
